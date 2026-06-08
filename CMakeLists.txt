@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.10)
+project(TestUtils)
+
+if (DEFINED DEBUG)
+  add_definitions(-DDEBUG=${DEBUG})
+  set(CMAKE_BUILD_TYPE Debug)
+  message("Building a debug release")
+else()
+  set(CMAKE_BUILD_TYPE Release)
+  add_definitions(-DNDEBUG=1)
+  message("Building an optimized release")
+endif()
+
+if (DEFINED DEVEL AND NOT DEVEL EQUAL 0)
+  message("Development warnings enabled")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wextra") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Weffc++") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wmissing-declarations") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wstrict-aliasing") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused-parameter") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused-function") 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pedantic") 
+endif()
+
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14") 
+
+if (DEFINED TESTS AND NOT TESTS EQUAL 0)
+  enable_testing()
+endif()
+
+include_directories("include")
+add_subdirectory("src")
+

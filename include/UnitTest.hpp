@@ -57,38 +57,43 @@ template<typename T>
 struct Actual
 {
   T const& value;
-
-  std::ostream& operator<<(
-      std::ostream& stream) const
-  {
-    stream << "Actual: " << value;
-    return stream;
-  }
 };
+
+template<typename T>
+std::ostream& operator<<(
+    std::ostream& stream,
+    Actual<T> const & act)
+{
+  stream << "Actual: " << act.value;
+  return stream;
+}
 
 template<typename T>
 Actual<T> actual(T const & value)
 {
-  return Actual<T>(value);
+  return Actual<T>{value};
 }
 
 template<typename T>
 struct Expected 
 {
   T const& value;
-
-  std::ostream& operator<<(
-      std::ostream& stream) const
-  {
-    stream << "Expected: " << value;
-    return stream;
-  }
 };
+
+template<typename T>
+std::ostream& operator<<(
+    std::ostream& stream,
+    Expected<T> const & exp)
+{
+  stream << "Expected: " << exp.value;
+  return stream;
+}
+
 
 template<typename T>
 Expected<T> expected(T const & value)
 {
-  return expected<T>(value);
+  return Expected<T>{value};
 }
 
 class TestFailed : public std::logic_error

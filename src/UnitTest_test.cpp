@@ -27,13 +27,18 @@
 
 #include "UnitTest.hpp"
 
-using namespace testutils;
-
 UNITTEST(UnitTest, testPass)
 {
+  using namespace testutils;
+
   testEqual(actual(0), expected(0));
   testTrue(true);
   testFalse(false);
   testGreater(actual(5), expected(3));
+  testGreaterOrEqual(actual(5), expected(3));
+  testGreaterOrEqual(actual(5), expected(5));
+  testLess(actual(1), expected(10));
+  testLessOrEqual(actual(1), expected(10));
+  testLessOrEqual(actual(1), expected(1));
 }
 

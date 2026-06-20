@@ -32,6 +32,7 @@
 
 #include <stdexcept>
 #include <exception>
+#include <functional>
 #include <string>
 #include <iostream>
 #include <sstream>
@@ -172,26 +173,6 @@ class TestStream
     }
 
 
-    std::ostream & testNearEqual(
-        Actual<double> actual,
-        Expected<double> expected,
-        double const ratio = 1e-6,
-        double const buffer = 1e-9)
-    {
-      if (std::abs(actual.value - expected.value) <= buffer) {
-        m_fail = false;
-      } else if (-actual.value == expected.value) {
-        m_fail = true;
-      } else {
-        double const diff = actual.value - expected.value;
-        double const sum = actual.value + expected.value;
-        m_fail = std::abs(diff/sum) >= ratio;
-      }
-
-      return test();
-    }
-
-
     template<typename A, typename B>
     std::ostream & testNotEqual(
         Actual<A> actual,
@@ -286,23 +267,15 @@ class TestStream
 };
 
 
-bool UnitTest(
-    char const * name,
-    void (*test)(void))
-{
-  try {
-    test();
-    std::cerr << "Test " << name << " PASSED." << std::endl;
-    ++_unittest_numberPassed;
-    return true;
-  } catch (TestFailed const &) {
-    std::cerr << "Test " << name << " FAILED." << std::endl;
-    ++_unittest_numberFailed;
-    return false;
-  }
 }
 
-}
+class TestAdder
+{
+  public:
+    TestAdder(
+      std::string const& name,
+      std::function<void()> test);
+};
 
 
 }
@@ -319,13 +292,13 @@ bool UnitTest(
 
 
 #define testEqual(a,b) \
-  testutils::TestStream().testEqual(a,b) << #a << ":'" << (a) \
-      << "' != " << #b << ":'" << (b) << "' at " << __LINE__ << std::endl
+  testutils::TestStream().testEqual(a,b) << (a) \
+      << "' != " << (b) << "' at " << __LINE__ << std::endl
 
 
 #define testNotEqual(a,b) \
-  testutils::TestStream().testNotEqual(a,b) << #a << ":'" << (a) \
-      << "' == " << #b << ":'" << (b) << "' at " << __LINE__ << std::endl
+  testutils::TestStream().testNotEqual(a,b) << (a) \
+      << "' == " << (b) << "' at " << __LINE__ << std::endl
 
 
 #define testTrue(a) \
@@ -339,74 +312,33 @@ bool UnitTest(
 
 
 #define testGreater(a,b) \
-  testutils::TestStream().testGreater(a,b) << #a << ":'" << (a) << "' <= " << #b \
-        << ":'" << (b) << "' at " << __LINE__ << std::endl
+  testutils::TestStream().testGreater(a,b) << (a) << "' <= " << (b) << \
+      "' at " << __LINE__ << std::endl
 
 
 #define testGreaterOrEqual(a,b) \
-  testutils::TestStream().testGreaterOrEqual(a,b) << #a << ":'" << (a) << "' < " << \
-        #b << ":'" << (b) << "' at " << __LINE__ << std::endl
+  testutils::TestStream().testGreaterOrEqual(a,b) << (a) << "' < " << \
+      (b) << "' at " << __LINE__ << std::endl
 
 
 #define testLess(a,b) \
-  testutils::TestStream().testLess(a,b) << #a << ":'" << (a) << "' >= " << #b << \
-        ":'" << (b) << "' at " << __LINE__ << std::endl
+  testutils::TestStream().testLess(a,b) << #a << ":'" << (a) << "' >= " << \
+      (b) << "' at " << __LINE__ << std::endl
 
 
 #define testLessOrEqual(a,b) \
-  testutils::TestStream().testLessOrEqual(a,b) << #a << ":'" << (a) << "' > " << #b \
-        << ":'" << (b) << "' at " << __LINE__ << std::endl
-
-
-#define testNearEqual(a, b, c, d) \
-  testutils::TestStream().testNearEqual(a, b, c, d) << #a << ":'" << (a) \
-      << "' != " << #b << ":'" << (b) << "' at " << __LINE__ << std::endl
+  testutils::TestStream().testLessOrEqual(a,b) << (a) << "' > " << \
+      (b) << "' at " << __LINE__ << std::endl
 
 
 #define UNITTEST(CLASS, TEST) \
   void _unittest_ ## CLASS ## _ ## TEST ## _func(void); \
-  bool _unittest_ ## CLASS ## _ ## TEST ## _result = \
-      testutils::UnitTest( \
-          __FILE__":"#CLASS"->"#TEST, \
-          _unittest_ ## CLASS ## _ ## TEST ## _func); \
+  testutils::TestAdder _unittest_ ## CLASS ## _ ## TEST ## _adder( \
+      __FILE__":"#CLASS"->"#TEST, \
+      _unittest_ ## CLASS ## _ ## TEST ## _func); \
   void _unittest_ ## CLASS ## _ ## TEST ## _func(void) \
 
 
 
 
-/******************************************************************************
-* MAIN ************************************************************************
-******************************************************************************/
 
-
-int main(
-    int argc,
-    char ** argv)
-{
-  // make sure we don't have any useless arguments
-  if (argc > 1) {
-    for (int i=1; i<argc; ++i) {
-      std::cerr << "Unused parameter: " << argv[i] << std::endl;
-    }
-    return 2;
-  }
-
-
-
-  if (testutils::_unittest_numberPassed == 0 && \
-      testutils::_unittest_numberFailed == 0) {
-    std::cerr << "No tests run." << std::endl;
-    return 3;
-  }
-
-  std::cout << testutils::_unittest_numberPassed << " tests passed." << \
-      std::endl;
-  std::cout << testutils::_unittest_numberFailed << " tests failed." << \
-      std::endl;
-
-  if (testutils::_unittest_numberFailed == 0) {
-    return 0;
-  } else {
-    return 1;
-  }
-}
